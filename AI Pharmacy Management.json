@@ -1,0 +1,376 @@
+{
+  "name": "AI Pharmacy Management",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "df356d4b-a1b6-4e68-9f2b-12127cebc5e0",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c201",
+              "leftValue": "={{ $json.stock_quantity }}",
+              "rightValue": "={{ $json.minimum_stock }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b796199b-4e81-43b4-a855-cc2fb60445dd",
+      "name": "Check Low Stock",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.supplier_email }}",
+        "subject": "Low stock alert - {{ $json.medicine_name }}",
+        "emailType": "text",
+        "message": "Pharmacy stock alert\\n\\nMedicine: {{ $json.medicine_name }}\\nCurrent stock: {{ $json.stock_quantity }}\\nMinimum stock: {{ $json.minimum_stock }}\\n\\nPlease arrange a restock.\\n\\nThis is an automated demo notification.",
+        "options": {}
+      },
+      "id": "3e232577-2ef6-4fe7-a502-a323ff22062e",
+      "name": "Send Low Stock Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        -96
+      ],
+      "webhookId": "bb24293e-0719-4918-9579-b1161c6a3538",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "WEO7xnBf5SZ6NsP2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a201",
+              "name": "status",
+              "value": "Stock level is sufficient",
+              "type": "string"
+            },
+            {
+              "id": "a202",
+              "name": "medicine_name",
+              "value": "={{ $json.medicine_name }}",
+              "type": "string"
+            },
+            {
+              "id": "a203",
+              "name": "stock_quantity",
+              "value": "={{ $json.stock_quantity }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "01b8c62b-5a65-41b0-a73b-8d73904e5c1d",
+      "name": "Stock OK",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "adityarokade2004@gmail.com",
+        "subject": "=Medicine Expiry Alert - {{ $json.medicine_name }}",
+        "message": "=Medicine: {{ $json.medicine_name }}  Expiry Date: {{ $json.expiry_date }}  Alert: This medicine has expired. Please review the inventory.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1328,
+        -16
+      ],
+      "id": "463a9c76-d9b3-464b-9fa2-d7ccc7f383d0",
+      "name": "Send a message",
+      "webhookId": "fc3b4905-48ef-4144-9f15-639b793b7ae7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "WEO7xnBf5SZ6NsP2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o",
+          "mode": "list",
+          "cachedResultName": "aditya rokade ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1750436351,
+          "mode": "list",
+          "cachedResultName": "Sheet4",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o/edit#gid=1750436351"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "threadId",
+              "displayName": "threadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "labelIds",
+              "displayName": "labelIds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "c5add9b0-f861-40c2-acad-c306f605a2a9",
+      "name": "Medicine Inventory1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "h3VMSJPDkBltzff2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5f803a44-6ff2-45df-a799-57fabb053622",
+              "leftValue": "={{ DateTime.fromISO($json.expiry_date).toMillis() }}",
+              "rightValue": "={{ $now.toMillis() }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "fd8198a6-0aca-467f-8a74-a7c443dd957f",
+      "name": "Check Medicine Expiry"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a101",
+              "name": "medicine_name",
+              "value": "Paracetamol 500mg",
+              "type": "string"
+            },
+            {
+              "id": "a102",
+              "name": "stock_quantity",
+              "value": 8,
+              "type": "number"
+            },
+            {
+              "id": "a103",
+              "name": "minimum_stock",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "a104",
+              "name": "expiry_date",
+              "value": "2026-12-18",
+              "type": "string"
+            },
+            {
+              "id": "a105",
+              "name": "supplier_email",
+              "value": "supplier@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "37bd3cd5-cc00-4b59-9a94-b75046d75343",
+      "name": "Prepare Pharmacy Inventory Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Pharmacy Inventory Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Low Stock": {
+      "main": [
+        [
+          {
+            "node": "Send Low Stock Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stock OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Low Stock Email": {
+      "main": [
+        [
+          {
+            "node": "Medicine Inventory1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Medicine Inventory1": {
+      "main": [
+        [
+          {
+            "node": "Check Medicine Expiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Medicine Expiry": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Pharmacy Inventory Data": {
+      "main": [
+        [
+          {
+            "node": "Check Low Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8cd7a754-ab07-434c-be83-8675d5203423",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4894509123381504cfa6bb2028bcdde77c64aab6beb19aca5728ca6e916582c9"
+  },
+  "nodeGroups": [],
+  "id": "fjAvnOyZYndkDqIB",
+  "tags": []
+}
